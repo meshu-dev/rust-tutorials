@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn Rust step by step</title>
+<meta name="claude:search" content="A step-through Rust tutorial in eight short lessons, from variables to threads. Each step has one plain sentence, a code excerpt and a picture of what the values are doing, with a few sliders to try and a recap per lesson.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Fira+Code:wght@400;600&family=Fira+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<!-- script.js must come before Alpine, so the lesson player is registered when Alpine starts -->
+<script defer src="script.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.17.6/cdn.min.js" integrity="sha512-bw5x5dOtRJajNkjnsHY4lVN6SVBZnuVU3bj3pER3MwvdaoexL1Ocphv6FhPwYGeU19zDMJenPpvZ9jfhZmXJ6w==" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="shell" x-data="lessonPlayer" x-cloak
+     @keydown.window="onKey($event)" @hashchange.window="openLessonFromAddress()">
+
+  <nav id="tabs" aria-label="Lessons">
+    <template x-for="(item, i) in lessons" :key="item.id">
+      <button x-text="item.name" :aria-current="String(i === lessonIndex)" @click="openLesson(i)"></button>
+    </template>
+  </nav>
+
+  <main>
+    <header>
+      <h1 id="title" x-text="lesson.name"></h1>
+      <p id="head" x-text="position"></p>
+    </header>
+    <p id="say" aria-live="polite" x-text="sentence"></p>
+
+    <div class="stage" id="stage" :hidden="!ready || isRecap">
+      <!-- No spaces inside <pre>: they would show up in the code -->
+      <div class="source"><pre id="code" :class="{ all: example.highlight.length === 0 }"><template x-for="(line, i) in example.code" :key="i"><span :class="{ on: example.highlight.includes(i + 1) }" x-text="line || ' '"></span></template></pre></div>
+
+      <div class="memory">
+        <div id="view" x-ref="view">
+          <template x-for="group in example.groups" :key="group.title">
+            <div>
+              <h2 x-text="group.title"></h2>
+              <div class="row">
+                <template x-for="(box, position) in group.boxes" :key="boxKey(group, box, position)">
+                  <div class="slot" :class="box[2]">
+                    <template x-if="box[0] !== ''"><span class="tag" x-text="box[0]"></span></template>
+                    <div class="block" :data-name="box[0]" x-text="box[1]"></div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </template>
+        </div>
+        <div id="out" :hidden="!example.output" :class="{ err: example.isError }" x-text="example.output"></div>
+      </div>
+    </div>
+
+    <div id="recap" :hidden="!isRecap">
+      <template x-for="[heading, text] in lesson.recap" :key="heading">
+        <div>
+          <h3 x-text="heading"></h3>
+          <p x-text="text"></p>
+        </div>
+      </template>
+    </div>
+
+    <label id="try" for="range" :hidden="!step?.slider">
+      <span id="tryLabel" x-text="step?.slider?.label"></span>
+      <input type="range" id="range" :min="String(step?.slider?.min ?? 0)" :max="String(step?.slider?.max ?? 100)" x-model.number="sliderValue">
+    </label>
+
+    <div class="controls" :hidden="!ready">
+      <button id="prev" :disabled="isStart" @click="move(-1)">Back</button>
+      <button id="next" :disabled="isEnd" @click="move(1)" x-text="isRecap && !isLastLesson ? 'Next lesson' : 'Next'"></button>
+      <button id="play" @click="togglePlaying()" x-text="playTimer ? 'Pause' : 'Play'"></button>
+      <div id="dots">
+        <template x-for="(_, i) in dotCount" :key="i">
+          <button :class="{ done: i < stepIndex }" :aria-current="String(i === stepIndex)"
+                  :aria-label="i === lesson.steps.length ? 'Recap' : `Step ${i + 1}`" @click="openStep(i)"></button>
+        </template>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

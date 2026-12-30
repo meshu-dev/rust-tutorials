@@ -1,0 +1,1033 @@
+[
+  {
+    "id": "basics",
+    "name": "Basics",
+    "file": "src/basics.rs",
+    "steps": [
+      {
+        "say": "A variable cannot change unless you mark it mut.",
+        "code": ["let language = \"Rust\";", "let mut count = 1;", "count += 1;"],
+        "highlight": [2, 3],
+        "groups": [
+          {
+            "title": "Variables",
+            "boxes": [
+              ["language", "\"Rust\""],
+              ["count (mut)", "2", "hot"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "Shadowing makes a new variable with the same name. It can even have a new type.",
+        "code": ["let spaces = \"   \";", "let spaces = spaces.len();"],
+        "highlight": [2],
+        "groups": [
+          {
+            "title": "Variables",
+            "boxes": [
+              ["spaces (text)", "\"   \"", "gone"],
+              ["spaces (number)", "3", "hot"]
+            ]
+          }
+        ],
+        "output": "3 spaces"
+      },
+      {
+        "say": "A tuple mixes types. An array holds a fixed number of one type.",
+        "code": [
+          "let point: (i32, f64) = (10, 2.5);",
+          "let (x, y) = point;",
+          "let days = [\"Mon\", \"Tue\", \"Wed\"];"
+        ],
+        "highlight": [1, 2, 3],
+        "groups": [
+          {
+            "title": "Tuple",
+            "boxes": [
+              ["x", "10", "hot"],
+              ["y", "2.5", "hot"]
+            ]
+          },
+          {
+            "title": "Array",
+            "boxes": [
+              ["days[0]", "\"Mon\""],
+              ["days[1]", "\"Tue\""],
+              ["days[2]", "\"Wed\""]
+            ]
+          }
+        ],
+        "output": "x=10 y=2.5 first day=Mon of 3"
+      },
+      {
+        "say": "if gives back a value, so you can store its result.",
+        "code": ["let size = if count > 1 { \"many\" } else { \"one\" };"],
+        "highlight": [1],
+        "groups": [
+          {
+            "title": "Variables",
+            "boxes": [
+              ["count", "2"],
+              ["size", "\"many\"", "hot"]
+            ]
+          }
+        ],
+        "output": "size: many"
+      },
+      {
+        "say": "A match checks patterns from top to bottom. The last value, with no semicolon, is returned.",
+        "code": [
+          "pub fn fizzbuzz(n: u32) -> String {",
+          "    match (n % 3, n % 5) {",
+          "        (0, 0) => \"FizzBuzz\".to_string(),",
+          "        (0, _) => \"Fizz\".to_string(),",
+          "        (_, 0) => \"Buzz\".to_string(),",
+          "        _ => n.to_string(),",
+          "    }",
+          "}"
+        ],
+        "slider": {
+          "label": "Drag to choose n",
+          "min": 1,
+          "max": 30,
+          "value": 9,
+          "run": "fizzbuzz"
+        }
+      }
+    ],
+    "recap": [
+      ["Fixed by default", "Add mut when a value must change."],
+      ["Types are checked", "Rust guesses most of them, and you write the rest."],
+      ["Blocks give values", "if, match and loop can all produce a result."]
+    ]
+  },
+  {
+    "id": "ownership",
+    "name": "Ownership",
+    "file": "src/ownership.rs",
+    "steps": [
+      {
+        "say": "Every value has exactly one owner.",
+        "code": ["let first = String::from(\"hello\");"],
+        "highlight": [1],
+        "groups": [
+          {
+            "title": "Owner",
+            "boxes": [
+              ["first", "\"hello\"", "hot"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "Assigning a String moves it to the new owner.",
+        "code": ["let first = String::from(\"hello\");", "let second = first;"],
+        "highlight": [2],
+        "groups": [
+          {
+            "title": "Owner",
+            "boxes": [
+              ["first", "moved away", "gone"],
+              ["second", "\"hello\"", "hot"]
+            ]
+          }
+        ],
+        "output": "moved: hello",
+        "move": ["first", "second"]
+      },
+      {
+        "say": "The old name cannot be used. The compiler stops you before the program runs.",
+        "code": ["let second = first;", "println!(\"{first}\");"],
+        "highlight": [2],
+        "groups": [
+          {
+            "title": "Owner",
+            "boxes": [
+              ["first", "moved away", "no"],
+              ["second", "\"hello\""]
+            ]
+          }
+        ],
+        "output": "error[E0382]: borrow of moved value: `first`",
+        "isError": true
+      },
+      {
+        "say": "clone makes a real second copy when you need two owners.",
+        "code": ["let copy = second.clone();"],
+        "highlight": [1],
+        "groups": [
+          {
+            "title": "Two owners, two values",
+            "boxes": [
+              ["second", "\"hello\""],
+              ["copy", "\"hello\"", "hot"]
+            ]
+          }
+        ],
+        "output": "cloned: hello and hello"
+      },
+      {
+        "say": "& borrows a value. The function reads it, and you still own it.",
+        "code": [
+          "let length = length_of(&copy);",
+          "",
+          "fn length_of(text: &str) -> usize {",
+          "    text.len()",
+          "}"
+        ],
+        "highlight": [1, 3],
+        "groups": [
+          {
+            "title": "Owner",
+            "boxes": [
+              ["copy", "\"hello\"", "ok"]
+            ]
+          },
+          {
+            "title": "Borrower",
+            "boxes": [
+              ["text", "looks at copy", "hot"]
+            ]
+          }
+        ],
+        "output": "'hello' is 5 bytes long, and is still usable"
+      },
+      {
+        "say": "&mut borrows so the value can be changed. Only one can exist at a time.",
+        "code": [
+          "let mut greeting = String::from(\"hello\");",
+          "shout(&mut greeting);",
+          "",
+          "fn shout(text: &mut String) {",
+          "    text.push('!');",
+          "    *text = text.to_uppercase();",
+          "}"
+        ],
+        "highlight": [2, 5, 6],
+        "groups": [
+          {
+            "title": "Owner",
+            "boxes": [
+              ["greeting", "\"HELLO!\"", "hot"]
+            ]
+          },
+          {
+            "title": "Exclusive borrower",
+            "boxes": [
+              ["text", "may change it"]
+            ]
+          }
+        ],
+        "output": "after shout: HELLO!"
+      },
+      {
+        "say": "A lifetime 'a says the result is only valid while both inputs are.",
+        "code": [
+          "pub fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {",
+          "    if a.len() >= b.len() { a } else { b }",
+          "}"
+        ],
+        "highlight": [1],
+        "groups": [
+          {
+            "title": "Inputs",
+            "boxes": [
+              ["a", "\"short\""],
+              ["b", "\"a longer one\"", "ok"]
+            ]
+          },
+          {
+            "title": "Result borrows from them",
+            "boxes": [
+              ["longer", "\"a longer one\"", "hot"]
+            ]
+          }
+        ],
+        "output": "longest: a longer one"
+      }
+    ],
+    "recap": [
+      ["One owner", "The value is freed when its owner goes out of scope."],
+      ["Move or clone", "Assigning moves. clone copies. Numbers copy by themselves."],
+      ["Borrow", "Many readers with &, or one writer with &mut."]
+    ]
+  },
+  {
+    "id": "types",
+    "name": "Structs and enums",
+    "file": "src/types.rs",
+    "steps": [
+      {
+        "say": "A struct groups related values under one name.",
+        "code": ["pub struct Rectangle {", "    pub width: f64,", "    pub height: f64,", "}"],
+        "highlight": [1, 2, 3],
+        "groups": [
+          {
+            "title": "Rectangle",
+            "boxes": [
+              ["width", "3.0"],
+              ["height", "4.0"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "An impl block gives it methods. &self is the rectangle you call it on.",
+        "code": [
+          "impl Rectangle {",
+          "    pub fn area(&self) -> f64 {",
+          "        self.width * self.height",
+          "    }",
+          "}"
+        ],
+        "highlight": [2, 3],
+        "groups": [
+          {
+            "title": "Rectangle",
+            "boxes": [
+              ["width", "3.0"],
+              ["height", "4.0"]
+            ]
+          },
+          {
+            "title": "rectangle.area()",
+            "boxes": [
+              ["result", "12.0", "hot"]
+            ]
+          }
+        ],
+        "output": "has area 12"
+      },
+      {
+        "say": "An enum is one of several variants, and each can carry different data.",
+        "code": [
+          "pub enum Shape {",
+          "    Circle { radius: f64 },",
+          "    Rectangle(Rectangle),",
+          "    Point,",
+          "}"
+        ],
+        "highlight": [2, 3, 4],
+        "groups": [
+          {
+            "title": "A Shape is one of these",
+            "boxes": [
+              ["Circle", "radius"],
+              ["Rectangle", "a Rectangle"],
+              ["Point", "nothing"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "match must cover every variant, or the code will not compile.",
+        "code": [
+          "match self {",
+          "    Shape::Circle { radius } => PI * radius * radius,",
+          "    Shape::Rectangle(rectangle) => rectangle.area(),",
+          "}"
+        ],
+        "highlight": [1],
+        "groups": [
+          {
+            "title": "Handled",
+            "boxes": [
+              ["Circle", "✓", "ok"],
+              ["Rectangle", "✓", "ok"],
+              ["Point", "missing", "no"]
+            ]
+          }
+        ],
+        "output": "error[E0004]: non-exhaustive patterns",
+        "isError": true
+      },
+      {
+        "say": "There is no null. A value that may be missing is an Option: Some or None.",
+        "code": [
+          "match names.get(5) {",
+          "    Some(name) => println!(\"found {name}\"),",
+          "    None => println!(\"no name at index 5\"),",
+          "}"
+        ],
+        "highlight": [1, 3],
+        "groups": [
+          {
+            "title": "names",
+            "boxes": [
+              ["[0]", "\"Ada\""],
+              ["[1]", "\"Grace\""],
+              ["[5]", "None", "hot"]
+            ]
+          }
+        ],
+        "output": "no name at index 5"
+      },
+      {
+        "say": "Ranges and guards let one match arm cover many values.",
+        "code": [
+          "match score {",
+          "    90..=100 => \"A\",",
+          "    80..=89 => \"B\",",
+          "    s if s < 80 => \"C or below\",",
+          "    _ => \"invalid\",",
+          "}"
+        ],
+        "slider": {
+          "label": "Drag the score",
+          "min": 0,
+          "max": 105,
+          "value": 85,
+          "run": "grade"
+        }
+      }
+    ],
+    "recap": [
+      ["struct", "Holds several values together."],
+      ["enum", "Is one of several choices."],
+      ["match", "Makes you handle every case."]
+    ]
+  },
+  {
+    "id": "traits",
+    "name": "Traits and generics",
+    "file": "src/traits.rs",
+    "steps": [
+      {
+        "say": "A trait lists behaviour that a type promises to have.",
+        "code": [
+          "pub trait Animal {",
+          "    fn name(&self) -> String;",
+          "    fn sound(&self) -> String;",
+          "}"
+        ],
+        "highlight": [2, 3],
+        "groups": [
+          {
+            "title": "Animal requires",
+            "boxes": [
+              ["name()", "?"],
+              ["sound()", "?"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "Each type fills in the promise in its own way.",
+        "code": [
+          "impl Animal for Dog {",
+          "    fn name(&self) -> String { \"Dog\".to_string() }",
+          "    fn sound(&self) -> String { \"woof\".to_string() }",
+          "}"
+        ],
+        "highlight": [1, 2, 3],
+        "groups": [
+          {
+            "title": "Dog",
+            "boxes": [
+              ["name()", "\"Dog\"", "ok"],
+              ["sound()", "\"woof\"", "ok"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "A default method comes free with the trait.",
+        "code": [
+          "fn speak(&self) -> String {",
+          "    format!(\"{} says {}\", self.name(), self.sound())",
+          "}"
+        ],
+        "highlight": [1, 2],
+        "groups": [
+          {
+            "title": "Dog",
+            "boxes": [
+              ["name()", "\"Dog\""],
+              ["sound()", "\"woof\""],
+              ["speak()", "free", "hot"]
+            ]
+          }
+        ],
+        "output": "Dog says woof"
+      },
+      {
+        "say": "Box<dyn Animal> lets different types share one list.",
+        "code": [
+          "let zoo: Vec<Box<dyn Animal>> = vec![Box::new(Dog), Box::new(cat)];",
+          "for animal in &zoo {",
+          "    println!(\"zoo: {}\", animal.speak());",
+          "}"
+        ],
+        "highlight": [1, 3],
+        "groups": [
+          {
+            "title": "zoo",
+            "boxes": [
+              ["[0]", "Dog", "hot"],
+              ["[1]", "Cat", "hot"]
+            ]
+          }
+        ],
+        "output": "zoo: Dog says woof\nzoo: Mittens says meow"
+      },
+      {
+        "say": "A generic T works for any type that meets the bounds.",
+        "code": [
+          "pub fn largest<T: PartialOrd + Copy>(items: &[T]) -> Option<T> {",
+          "    // compare each item with the largest so far",
+          "}"
+        ],
+        "highlight": [1],
+        "groups": [
+          {
+            "title": "T is a number",
+            "boxes": [
+              ["[3, 9, 2]", "9", "ok"]
+            ]
+          },
+          {
+            "title": "T is a letter",
+            "boxes": [
+              ["['x', 'b']", "'x'", "ok"]
+            ]
+          }
+        ],
+        "output": "largest number: Some(9)\nlargest letter: Some('x')"
+      },
+      {
+        "say": "Implement Display and your type can be printed with {}.",
+        "code": [
+          "impl fmt::Display for Temperature {",
+          "    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {",
+          "        write!(f, \"{:.1}°C\", self.0)",
+          "    }",
+          "}"
+        ],
+        "highlight": [1, 3],
+        "groups": [
+          {
+            "title": "Temperature",
+            "boxes": [
+              ["self.0", "21.456"]
+            ]
+          },
+          {
+            "title": "Printed",
+            "boxes": [
+              ["{}", "21.5°C", "hot"]
+            ]
+          }
+        ],
+        "output": "21.5°C"
+      }
+    ],
+    "recap": [
+      ["Trait", "A shared set of behaviour."],
+      ["Generic", "One function for many types."],
+      ["dyn", "Mixed types in one collection, chosen while running."]
+    ]
+  },
+  {
+    "id": "errors",
+    "name": "Errors",
+    "file": "src/errors.rs",
+    "steps": [
+      {
+        "say": "A function that can fail returns a Result: Ok with a value, or Err with a reason.",
+        "code": ["pub fn parse_age(text: &str) -> Result<u8, AgeError> {"],
+        "highlight": [1],
+        "groups": [
+          {
+            "title": "Result",
+            "boxes": [
+              ["Ok", "an age", "ok"],
+              ["Err", "what went wrong", "no"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "? takes the value out of Ok. On Err it returns from the function at once.",
+        "code": ["let age: i64 = text.trim().parse()?;"],
+        "highlight": [1],
+        "groups": [
+          {
+            "title": "Input \" 7 \"",
+            "boxes": [
+              ["parse()", "Ok(7)", "ok"],
+              ["age", "7", "hot"]
+            ]
+          },
+          {
+            "title": "Input \"abc\"",
+            "boxes": [
+              ["parse()", "Err", "no"],
+              ["function", "returns early", "no"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "Your own error type says which problem happened.",
+        "code": [
+          "pub enum AgeError {",
+          "    NotANumber(ParseIntError),",
+          "    OutOfRange(i64),",
+          "}"
+        ],
+        "highlight": [2, 3],
+        "groups": [
+          {
+            "title": "AgeError",
+            "boxes": [
+              ["NotANumber", "\"abc\""],
+              ["OutOfRange", "200"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "Try an age and see which path it takes.",
+        "code": [
+          "let age: i64 = text.trim().parse()?;",
+          "u8::try_from(age)",
+          "    .ok()",
+          "    .filter(|age| *age <= 150)",
+          "    .ok_or(AgeError::OutOfRange(age))"
+        ],
+        "slider": {
+          "label": "Drag the age",
+          "min": -20,
+          "max": 220,
+          "value": 42,
+          "run": "age"
+        }
+      },
+      {
+        "say": "unwrap_or gives a fallback, and map changes only the Ok value.",
+        "code": [
+          "let age = parse_age(\"abc\").unwrap_or(0);",
+          "let doubled = parse_age(\"21\").map(|age| age * 2);"
+        ],
+        "highlight": [1, 2],
+        "groups": [
+          {
+            "title": "Fallback",
+            "boxes": [
+              ["age", "0", "hot"]
+            ]
+          },
+          {
+            "title": "Mapped",
+            "boxes": [
+              ["doubled", "Ok(42)", "hot"]
+            ]
+          }
+        ],
+        "output": "default age 0, doubled Ok(42)"
+      }
+    ],
+    "recap": [
+      ["Result", "Failure is a value you can see in the type."],
+      ["?", "Passes the error up to the caller."],
+      ["From", "Lets ? convert one error type into another."]
+    ]
+  },
+  {
+    "id": "collections",
+    "name": "Collections",
+    "file": "src/collections.rs",
+    "steps": [
+      {
+        "say": "A Vec is a list that can grow.",
+        "code": ["let mut numbers = vec![5, 3, 8];", "numbers.push(1);"],
+        "highlight": [2],
+        "groups": [
+          {
+            "title": "numbers",
+            "boxes": [
+              ["[0]", "5"],
+              ["[1]", "3"],
+              ["[2]", "8"],
+              ["[3]", "1", "hot"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "You can sort it in place. get returns None instead of crashing past the end.",
+        "code": [
+          "numbers.sort();",
+          "println!(\"last: {:?}, tenth: {:?}\", numbers.last(), numbers.get(10));"
+        ],
+        "highlight": [1, 2],
+        "groups": [
+          {
+            "title": "numbers",
+            "boxes": [
+              ["[0]", "1", "hot"],
+              ["[1]", "3", "hot"],
+              ["[2]", "5", "hot"],
+              ["[3]", "8", "hot"]
+            ]
+          }
+        ],
+        "output": "last: Some(8), tenth: None"
+      },
+      {
+        "say": "String owns its text. &str only borrows it.",
+        "code": ["let mut text = String::from(\"Hello\");", "text.push_str(\", world\");"],
+        "highlight": [2],
+        "groups": [
+          {
+            "title": "Owns",
+            "boxes": [
+              ["text", "\"Hello, world\"", "hot"]
+            ]
+          },
+          {
+            "title": "Borrows",
+            "boxes": [
+              ["&str", "\", world\""]
+            ]
+          }
+        ],
+        "output": "Hello, world has 12 chars and 12 bytes"
+      },
+      {
+        "say": "A HashMap stores a value under each key.",
+        "code": ["ages.insert(\"Ada\", 36);", "ages.insert(\"Grace\", 45);"],
+        "highlight": [1, 2],
+        "groups": [
+          {
+            "title": "ages",
+            "boxes": [
+              ["Ada", "36"],
+              ["Grace", "45"],
+              ["Linus", "None", "gone"]
+            ]
+          }
+        ],
+        "output": "Ada is Some(36), Linus is None"
+      },
+      {
+        "say": "entry adds a starting value only when the key is new, so counting is easy.",
+        "code": [
+          "for word in text.split_whitespace() {",
+          "    *counts.entry(word.to_string()).or_insert(0) += 1;",
+          "}"
+        ],
+        "highlight": [2],
+        "groups": [
+          {
+            "title": "Text: \"a b a c a b\"",
+            "boxes": [
+              ["a", "3", "hot"],
+              ["b", "2"],
+              ["c", "1"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "A HashSet keeps each value only once.",
+        "code": ["let unique: HashSet<_> = [1, 2, 2, 3, 3, 3].into_iter().collect();"],
+        "highlight": [1],
+        "groups": [
+          {
+            "title": "Going in",
+            "boxes": [
+              ["", "1"],
+              ["", "2"],
+              ["", "2", "gone"],
+              ["", "3"],
+              ["", "3", "gone"],
+              ["", "3", "gone"]
+            ]
+          }
+        ],
+        "output": "3 unique values"
+      }
+    ],
+    "recap": [
+      ["Vec", "An ordered list."],
+      ["HashMap", "Look a value up by its key."],
+      ["HashSet", "Only unique values."]
+    ]
+  },
+  {
+    "id": "closures",
+    "name": "Closures and iterators",
+    "file": "src/closures.rs",
+    "steps": [
+      {
+        "say": "A closure is a small unnamed function. It can use variables around it.",
+        "code": ["let threshold = 3;", "let is_big = |n: &i32| *n > threshold;"],
+        "highlight": [2],
+        "groups": [
+          {
+            "title": "Outside",
+            "boxes": [
+              ["threshold", "3", "hot"]
+            ]
+          },
+          {
+            "title": "is_big(&5)",
+            "boxes": [
+              ["5 > 3", "true", "ok"]
+            ]
+          }
+        ],
+        "output": "is 5 big? true"
+      },
+      {
+        "say": "map changes every item. filter keeps only some.",
+        "code": [
+          "let squares: Vec<i32> = numbers.iter().map(|n| n * n).collect();",
+          "let evens: Vec<&i32> = numbers.iter().filter(|n| *n % 2 == 0).collect();"
+        ],
+        "highlight": [1, 2],
+        "groups": [
+          {
+            "title": "numbers",
+            "boxes": [
+              ["", 1],
+              ["", 2],
+              ["", 3],
+              ["", 4],
+              ["", 5],
+              ["", 6]
+            ]
+          },
+          {
+            "title": "squares",
+            "boxes": [
+              ["", 1,"hot"],
+              ["", 4,"hot"],
+              ["", 9,"hot"],
+              ["", 16,"hot"],
+              ["", 25,"hot"],
+              ["", 36,"hot"]
+            ]
+          },
+          {
+            "title": "evens",
+            "boxes": [
+              ["", 2,"ok"],
+              ["", 4,"ok"],
+              ["", 6,"ok"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "Iterators are lazy. Nothing runs until something asks for the result.",
+        "code": [
+          "let result: Vec<String> = numbers",
+          "    .iter()",
+          "    .filter(|n| **n > 2)",
+          "    .map(|n| format!(\"#{n}\"))",
+          "    .take(3)",
+          "    .collect();"
+        ],
+        "slider": {
+          "label": "Drag through the chain",
+          "min": 0,
+          "max": 4,
+          "value": 0,
+          "run": "iterator"
+        }
+      },
+      {
+        "say": "fold carries a running value through every item.",
+        "code": [
+          "let digits = numbers",
+          "    .iter()",
+          "    .fold(String::new(), |acc, n| format!(\"{acc}{n}\"));"
+        ],
+        "highlight": [3],
+        "groups": [
+          {
+            "title": "acc grows",
+            "boxes": [
+              ["", "1"],
+              ["", "12"],
+              ["", "123"],
+              ["", "1234"],
+              ["", "12345"],
+              ["", "123456", "hot"]
+            ]
+          }
+        ],
+        "output": "digits: 123456"
+      },
+      {
+        "say": "A function can return a closure. move lets it keep the value.",
+        "code": [
+          "pub fn make_adder(amount: i32) -> impl Fn(i32) -> i32 {",
+          "    move |n| n + amount",
+          "}"
+        ],
+        "highlight": [2],
+        "groups": [
+          {
+            "title": "add_five remembers",
+            "boxes": [
+              ["amount", "5", "hot"]
+            ]
+          },
+          {
+            "title": "add_five(10)",
+            "boxes": [
+              ["result", "15", "ok"]
+            ]
+          }
+        ],
+        "output": "add_five(10) = 15"
+      }
+    ],
+    "recap": [
+      ["Closure", "A function that can use nearby variables."],
+      ["Adapters", "map, filter and take describe the work."],
+      ["Consumers", "collect, sum and for make it happen."]
+    ]
+  },
+  {
+    "id": "concurrency",
+    "name": "Threads",
+    "file": "src/concurrency.rs",
+    "steps": [
+      {
+        "say": "spawn runs work on another thread. join waits for its answer.",
+        "code": [
+          "let handle = thread::spawn(|| (1..=10).sum::<u32>());",
+          "handle.join().expect(\"the thread panicked\")"
+        ],
+        "highlight": [1, 2],
+        "groups": [
+          {
+            "title": "Main thread",
+            "boxes": [
+              ["join()", "waits"]
+            ]
+          },
+          {
+            "title": "New thread",
+            "boxes": [
+              ["1 + … + 10", "55", "hot"]
+            ]
+          }
+        ],
+        "output": "sum from a thread: 55"
+      },
+      {
+        "say": "Arc lets several threads own the same value.",
+        "code": ["let counter = Arc::new(Mutex::new(0));", "let counter = Arc::clone(&counter);"],
+        "highlight": [2],
+        "groups": [
+          {
+            "title": "One shared counter",
+            "boxes": [
+              ["counter", "0", "hot"]
+            ]
+          },
+          {
+            "title": "Owners",
+            "boxes": [
+              ["thread 1", "Arc"],
+              ["thread 2", "Arc"],
+              ["thread 3", "Arc"],
+              ["thread 4", "Arc"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "A Mutex lets only one thread change the value at a time.",
+        "code": ["*counter.lock().expect(\"the lock is poisoned\") += 1;"],
+        "highlight": [1],
+        "groups": [
+          {
+            "title": "Holding the lock",
+            "boxes": [
+              ["thread 2", "adding 1", "ok"]
+            ]
+          },
+          {
+            "title": "Waiting",
+            "boxes": [
+              ["thread 1", "…", "gone"],
+              ["thread 3", "…", "gone"],
+              ["thread 4", "…", "gone"]
+            ]
+          }
+        ],
+        "output": ""
+      },
+      {
+        "say": "Every increment is counted, however the threads take turns.",
+        "code": [
+          "for _ in 0..increments {",
+          "    *counter.lock().expect(\"the lock is poisoned\") += 1;",
+          "}"
+        ],
+        "slider": {
+          "label": "Drag the number of threads",
+          "min": 1,
+          "max": 8,
+          "value": 4,
+          "run": "threads"
+        }
+      },
+      {
+        "say": "A channel sends values from threads to whoever is receiving.",
+        "code": [
+          "let (sender, receiver) = mpsc::channel();",
+          "for id in 0..3 {",
+          "    let sender = sender.clone();",
+          "    thread::spawn(move || sender.send(id * 10).expect(\"the receiver is gone\"));",
+          "}"
+        ],
+        "highlight": [1, 4],
+        "groups": [
+          {
+            "title": "Senders",
+            "boxes": [
+              ["thread 0", "0"],
+              ["thread 1", "10"],
+              ["thread 2", "20"]
+            ]
+          },
+          {
+            "title": "Receiver (sorted)",
+            "boxes": [
+              ["", "0", "hot"],
+              ["", "10", "hot"],
+              ["", "20", "hot"]
+            ]
+          }
+        ],
+        "output": "received: [0, 10, 20]"
+      }
+    ],
+    "recap": [
+      ["Threads", "spawn starts them and join waits."],
+      ["Share safely", "Arc to share, Mutex to change."],
+      ["Or send", "Channels pass values instead of sharing them."]
+    ]
+  }
+]

@@ -1,0 +1,461 @@
+/* layout: numbered contents rail, then sentence over code and memory, controls below. All left aligned. */
+:root {
+    --steel: #e6eaec;
+    --plate: #f7f9fa;
+    --ink: #132a38;
+    --soft: #4d6471;
+    --line: #b9c5cb;
+    --oxide: #a8420f;
+    --oxide-tint: #f6dccd;
+    --verd: #1c6b62;
+    --bad: #b0202a;
+    --slate: #132a38;
+    --slate-ink: #e3edf1;
+    --slate-soft: #7f9aa8;
+    --slate-hot: #2b4252;
+    --mark: #ff9a5c;
+    --display: 'Alfa Slab One', Georgia, serif;
+    --body: 'Fira Sans', system-ui, sans-serif;
+    --code: 'Fira Code', ui-monospace, Menlo, monospace;
+    color-scheme: light
+}
+
+@media (prefers-color-scheme:dark) {
+    :root:not([data-theme="light"]) {
+        --steel: #101c24;
+        --plate: #1a2a35;
+        --ink: #e6eef1;
+        --soft: #9db1bc;
+        --line: #375060;
+        --oxide: #ff9a5c;
+        --oxide-tint: #4a2a19;
+        --verd: #66cdbd;
+        --bad: #ff8a8f;
+        --slate: #0a141b;
+        color-scheme: dark
+    }
+}
+
+:root[data-theme="dark"] {
+    --steel: #101c24;
+    --plate: #1a2a35;
+    --ink: #e6eef1;
+    --soft: #9db1bc;
+    --line: #375060;
+    --oxide: #ff9a5c;
+    --oxide-tint: #4a2a19;
+    --verd: #66cdbd;
+    --bad: #ff8a8f;
+    --slate: #0a141b;
+    color-scheme: dark
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: var(--steel);
+    color: var(--ink);
+    font: 16px/1.5 var(--body)
+}
+
+.shell {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 40px;
+    padding: 32px 24px 48px
+}
+
+button {
+    font: 500 15px var(--body);
+    color: inherit;
+    background: transparent;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    padding: 7px 18px;
+    cursor: pointer
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--oxide);
+    outline-offset: 3px
+}
+
+button:disabled {
+    opacity: .3;
+    cursor: default
+}
+
+#next {
+    background: var(--ink);
+    color: var(--steel);
+    min-width: 128px
+}
+
+#tabs {
+    counter-reset: l;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    position: sticky;
+    top: 24px
+}
+
+#tabs button {
+    counter-increment: l;
+    display: flex;
+    gap: 12px;
+    text-align: left;
+    border: 0;
+    border-left: 4px solid var(--line);
+    border-radius: 0;
+    padding: 9px 12px;
+    color: var(--soft)
+}
+
+#tabs button::before {
+    content: counter(l);
+    min-width: 1ch;
+    font-variant-numeric: tabular-nums
+}
+
+#tabs button[aria-current="true"] {
+    border-left-color: var(--oxide);
+    color: var(--ink);
+    font-weight: 600
+}
+
+main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0
+}
+
+header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    flex-wrap: wrap
+}
+
+h1 {
+    font: 400 clamp(2rem, 4.5vw, 3.25rem)/1.05 var(--display);
+    margin: 0
+}
+
+#head {
+    margin: 0;
+    color: var(--soft);
+    font-size: 15px
+}
+
+#say {
+    font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+    line-height: 1.4;
+    margin: 0;
+    max-width: 52ch;
+    min-height: 2.8em;
+    text-wrap: balance
+}
+
+.stage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    overflow: hidden;
+    min-height: 340px
+}
+
+.source {
+    background: var(--slate);
+    color: var(--slate-ink);
+    padding: 18px 0;
+    min-width: 0
+}
+
+pre {
+    margin: 0;
+    font: 13.5px/1.9 var(--code);
+    font-variant-ligatures: none;
+    overflow-x: auto;
+    counter-reset: n
+}
+
+pre span {
+    counter-increment: n;
+    display: block;
+    min-width: max-content;
+    padding-right: 16px;
+    color: var(--slate-soft);
+    transition: background .3s, color .3s
+}
+
+pre span::before {
+    content: counter(n);
+    display: inline-block;
+    width: 3.2em;
+    padding-right: 1em;
+    text-align: right;
+    color: var(--slate-soft)
+}
+
+pre span.on,
+pre.all span {
+    color: var(--slate-ink)
+}
+
+pre span.on {
+    background: var(--slate-hot);
+    box-shadow: inset 4px 0 var(--mark)
+}
+
+pre span.on::before {
+    color: var(--mark)
+}
+
+.memory {
+    background: var(--plate);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0
+}
+
+#view {
+    display: flex;
+    flex-direction: column;
+    gap: 22px
+}
+
+h2 {
+    margin: 0 0 10px;
+    font: 600 15px var(--body);
+    color: var(--soft)
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end
+}
+
+.slot {
+    animation: drop .3s ease-out;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 52px
+}
+
+.tag {
+    font: 600 12px var(--code);
+    border: 2px solid var(--line);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+    padding: 2px 10px;
+    margin-left: 8px
+}
+
+.block {
+    font: 600 14px var(--code);
+    font-variant-ligatures: none;
+    padding: 10px 14px;
+    min-width: 52px;
+    text-align: center;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    background: var(--steel);
+    box-shadow: 0 4px 0 var(--ink)
+}
+
+.hot .tag {
+    border-color: var(--oxide);
+    color: var(--oxide)
+}
+
+.hot .block {
+    border-color: var(--oxide);
+    background: var(--oxide-tint);
+    box-shadow: 0 4px 0 var(--oxide)
+}
+
+.ok .tag {
+    border-color: var(--verd);
+    color: var(--verd)
+}
+
+.ok .block {
+    border-color: var(--verd);
+    box-shadow: 0 4px 0 var(--verd)
+}
+
+.gone .block {
+    border: 2px dashed var(--line);
+    background: transparent;
+    box-shadow: none;
+    color: var(--soft);
+    font-weight: 400
+}
+
+.no .tag {
+    border-color: var(--bad);
+    color: var(--bad)
+}
+
+.no .block {
+    border: 2px dashed var(--bad);
+    color: var(--bad);
+    background: transparent;
+    box-shadow: none
+}
+
+/* hidden must win over the display rules above. x-cloak hides the page until Alpine starts. */
+[hidden],
+[x-cloak] {
+    display: none !important
+}
+
+@keyframes drop {
+    from {
+        transform: translateY(-8px);
+        opacity: 0
+    }
+}
+
+#out {
+    margin-top: auto;
+    font: 13.5px/1.7 var(--code);
+    font-variant-ligatures: none;
+    white-space: pre-wrap;
+    border-top: 2px solid var(--line);
+    padding-top: 12px
+}
+
+#out::before {
+    content: "Output";
+    display: block;
+    font: 600 15px var(--body);
+    color: var(--soft)
+}
+
+#out.err {
+    color: var(--bad)
+}
+
+#out.err::before {
+    content: "Compiler says";
+    color: var(--bad)
+}
+
+#try {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-weight: 600
+}
+
+input[type=range] {
+    accent-color: var(--oxide);
+    flex: 1;
+    min-width: 180px;
+    max-width: 520px
+}
+
+#recap {
+    border-top: 2px solid var(--ink)
+}
+
+#recap div {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    gap: 4px 24px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line)
+}
+
+#recap h3 {
+    margin: 0;
+    font: 400 1.25rem var(--display)
+}
+
+#recap p {
+    margin: 0;
+    max-width: 60ch
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap
+}
+
+#dots {
+    display: flex;
+    gap: 4px;
+    margin-left: auto
+}
+
+#dots button {
+    width: 26px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(var(--line), var(--line)) center/100% 8px no-repeat
+}
+
+#dots button.done {
+    background-image: linear-gradient(var(--ink), var(--ink))
+}
+
+#dots button[aria-current="true"] {
+    background-image: linear-gradient(var(--oxide), var(--oxide));
+    background-size: 100% 16px
+}
+
+@media (max-width:900px) {
+    .shell {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+        padding: 16px 16px 32px
+    }
+
+    #tabs {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto
+    }
+
+    #tabs button {
+        border-left: 0;
+        border-bottom: 4px solid var(--line);
+        white-space: nowrap
+    }
+
+    #tabs button[aria-current="true"] {
+        border-bottom-color: var(--oxide)
+    }
+
+    .stage {
+        grid-template-columns: minmax(0, 1fr)
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    * {
+        animation: none !important;
+        transition: none !important
+    }
+}
